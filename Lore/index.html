@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE VERSE — Chronicles of the Realms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --blood: #8b0000;
+    --blood-light: #cc2200;
+    --void: #050508;
+    --nero-purple: #5b00a8;
+    --nero-glow: #9b30ff;
+    --asian-red: #cc1a00;
+    --asian-gold: #d4a017;
+    --shadow: #1a0030;
+    --frost: #a8d8f0;
+    --fire: #ff6a00;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: #e8e0d0;
+    font-family: 'Crimson Text', serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ===== GRAIN OVERLAY ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 60%, #1a0010 0%, #050508 70%);
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(80px, 18vw, 260px);
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(180,120,30,0.08);
+    letter-spacing: 0.05em;
+    user-select: none;
+    white-space: nowrap;
+    animation: bgPulse 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes bgPulse {
+    0% { opacity: 0.4; transform: scale(1); }
+    100% { opacity: 0.7; transform: scale(1.03); }
+  }
+
+  .hero-divider {
+    width: 300px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 20px auto;
+    animation: dividerGlow 3s ease-in-out infinite alternate;
+  }
+
+  @keyframes dividerGlow {
+    0% { box-shadow: 0 0 4px var(--gold); }
+    100% { box-shadow: 0 0 20px var(--gold-light), 0 0 40px var(--gold); }
+  }
+
+  .hero-content {
+    text-align: center;
+    z-index: 2;
+    padding: 40px 20px;
+    animation: heroFadeIn 2s ease forwards;
+  }
+
+  @keyframes heroFadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.6em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(42px, 9vw, 120px);
+    font-weight: 900;
+    line-height: 0.9;
+    background: linear-gradient(135deg, #f0d080 0%, #c9a84c 40%, #8b5e10 70%, #f0d080 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 30px rgba(201,168,76,0.4));
+    margin-bottom: 10px;
+  }
+
+  .hero-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(14px, 2.5vw, 22px);
+    letter-spacing: 0.25em;
+    color: rgba(232,224,208,0.6);
+    margin-bottom: 40px;
+  }
+
+  .realm-badges {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 50px;
+  }
+
+  .realm-badge {
+    padding: 10px 28px;
+    border: 1px solid;
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .realm-badge::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .realm-badge:hover::before { opacity: 1; }
+  .realm-badge:hover { letter-spacing: 0.4em; }
+
+  .badge-asian {
+    border-color: var(--asian-red);
+    color: var(--asian-red);
+  }
+  .badge-asian::before { background: rgba(204,26,0,0.1); }
+  .badge-asian:hover { color: var(--gold-light); box-shadow: 0 0 20px rgba(204,26,0,0.5); }
+
+  .badge-nero {
+    border-color: var(--nero-purple);
+    color: var(--nero-glow);
+  }
+  .badge-nero::before { background: rgba(91,0,168,0.15); }
+  .badge-nero:hover { color: var(--frost); box-shadow: 0 0 20px rgba(155,48,255,0.5); }
+
+  .scroll-hint {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: rgba(201,168,76,0.5);
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(8px); }
+  }
+
+  /* ===== SECTION HEADERS ===== */
+  .realm-section {
+    padding: 100px 20px;
+    position: relative;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 80px;
+  }
+
+  .section-realm-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.7em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(32px, 6vw, 72px);
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .section-lore {
+    font-family: 'Crimson Text', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    color: rgba(232,224,208,0.6);
+    max-width: 600px;
+    margin: 20px auto 0;
+    line-height: 1.7;
+  }
+
+  /* Asian Realm */
+  .asian-realm {
+    background: radial-gradient(ellipse at 50% 0%, rgba(139,0,0,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(180,120,0,0.08) 0%, transparent 50%),
+                var(--void);
+  }
+
+  .asian-realm .section-realm-tag { color: var(--blood-light); }
+  .asian-realm .section-title {
+    background: linear-gradient(135deg, var(--asian-red), var(--asian-gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(200,50,0,0.4));
+  }
+
+  /* Nero Realm */
+  .nero-realm {
+    background: radial-gradient(ellipse at 50% 0%, rgba(91,0,168,0.2) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(0,30,100,0.15) 0%, transparent 50%),
+                var(--void);
+  }
+
+  .nero-realm .section-realm-tag { color: var(--nero-glow); }
+  .nero-realm .section-title {
+    background: linear-gradient(135deg, var(--nero-glow), var(--frost));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(155,48,255,0.5));
+  }
+
+  /* ===== CHARACTER CARDS ===== */
+  .characters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .char-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+    transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    background: rgba(10,8,15,0.8);
+  }
+
+  .char-card:hover {
+    transform: translateY(-8px) scale(1.01);
+  }
+
+  .char-card-inner {
+    position: relative;
+  }
+
+  .char-img-wrap {
+    position: relative;
+    overflow: hidden;
+    height: 480px;
+  }
+
+  .char-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1), filter 0.5s;
+    filter: saturate(0.85) brightness(0.8);
+  }
+
+  .char-card:hover .char-img-wrap img {
+    transform: scale(1.06);
+    filter: saturate(1.1) brightness(1);
+  }
+
+  /* Overlay gradient on image */
+  .char-img-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(5,5,8,1) 0%, rgba(5,5,8,0.3) 50%, transparent 100%);
+  }
+
+  .char-rank {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 3;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    padding: 6px 14px;
+    border: 1px solid;
+    text-transform: uppercase;
+  }
+
+  .char-body {
+    padding: 28px 30px 36px;
+    position: relative;
+  }
+
+  .char-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .char-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    opacity: 0.65;
+  }
+
+  .char-divider {
+    height: 1px;
+    background: linear-gradient(90deg, currentColor, transparent);
+    margin-bottom: 18px;
+    opacity: 0.3;
+  }
+
+  .char-lore {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: rgba(232,224,208,0.8);
+    margin-bottom: 22px;
+  }
+
+  .char-abilities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ability-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    padding: 4px 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    text-transform: uppercase;
+    color: rgba(232,224,208,0.55);
+    transition: all 0.3s;
+  }
+
+  .char-card:hover .ability-tag {
+    border-color: rgba(255,255,255,0.25);
+    color: rgba(232,224,208,0.85);
+  }
+
+  /* ===== ASIAN CARD THEMING ===== */
+  .card-wolf .char-rank { border-color: var(--asian-red); color: var(--asian-red); }
+  .card-wolf .char-name { color: var(--asian-gold); }
+  .card-wolf .char-divider { color: var(--asian-red); }
+  .card-wolf { box-shadow: inset 0 0 60px rgba(139,0,0,0.08); }
+  .card-wolf:hover { box-shadow: 0 20px 60px rgba(139,0,0,0.3), inset 0 0 60px rgba(139,0,0,0.1); border-color: rgba(200,50,0,0.3); }
+
+  .card-boss .char-rank { border-color: var(--frost); color: var(--frost); }
+  .card-boss .char-name { color: #c8e8ff; }
+  .card-boss .char-divider { color: var(--frost); }
+  .card-boss { box-shadow: inset 0 0 60px rgba(0,80,140,0.08); }
+  .card-boss:hover { box-shadow: 0 20px 60px rgba(0,100,200,0.25), inset 0 0 60px rgba(0,80,140,0.12); border-color: rgba(168,216,240,0.3); }
+
+  .card-thinker .char-rank { border-color: var(--blood-light); color: var(--blood-light); }
+  .card-thinker .char-name {
+    background: linear-gradient(135deg, #ff4444, #cc0000);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 10px rgba(200,0,0,0.5));
+  }
+  .card-thinker .char-divider { color: var(--blood-light); }
+  .card-thinker { box-shadow: inset 0 0 60px rgba(139,0,0,0.12); }
+  .card-thinker:hover { box-shadow: 0 20px 60px rgba(200,0,0,0.35), inset 0 0 60px rgba(139,0,0,0.15); border-color: rgba(200,0,0,0.35); }
+
+  /* ===== NERO CARD THEMING ===== */
+  .card-monke .char-rank { border-color: var(--nero-glow); color: var(--nero-glow); }
+  .card-monke .char-name {
+    background: linear-gradient(135deg, var(--nero-glow), #cc88ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 12px rgba(155,48,255,0.6));
+  }
+  .card-monke .char-divider { color: var(--nero-glow); }
+  .card-monke { box-shadow: inset 0 0 60px rgba(91,0,168,0.1); }
+  .card-monke:hover { box-shadow: 0 20px 60px rgba(155,48,255,0.35), inset 0 0 60px rgba(91,0,168,0.15); border-color: rgba(155,48,255,0.35); }
+
+  .card-chief .char-rank { border-color: #cc44ff; color: #cc44ff; }
+  .card-chief .char-name { color: #dd88ff; }
+  .card-chief .char-divider { color: #aa22ff; }
+  .card-chief { box-shadow: inset 0 0 60px rgba(100,0,150,0.1); }
+  .card-chief:hover { box-shadow: 0 20px 60px rgba(180,0,255,0.3), inset 0 0 60px rgba(100,0,150,0.15); border-color: rgba(180,0,255,0.35); }
+
+  .card-kadri .char-rank { border-color: #8844ff; color: #aa66ff; }
+  .card-kadri .char-name { color: #bb88ff; }
+  .card-kadri .char-divider { color: #7722dd; }
+  .card-kadri { box-shadow: inset 0 0 60px rgba(50,0,100,0.12); }
+  .card-kadri:hover { box-shadow: 0 20px 60px rgba(100,0,200,0.3), inset 0 0 60px rgba(50,0,100,0.18); border-color: rgba(120,50,255,0.3); }
+
+  /* ===== LORE SECTION ===== */
+  .lore-section {
+    padding: 120px 20px;
+    background: radial-gradient(ellipse at 50% 50%, rgba(80,20,0,0.2) 0%, transparent 70%), var(--void);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lore-section::before {
+    content: 'THE GREAT WAR';
+    position: absolute;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(60px, 12vw, 180px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201,168,76,0.05);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .lore-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .lore-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.6em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .lore-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(28px, 5vw, 60px);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--asian-red) 0%, var(--gold) 50%, var(--nero-glow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 40px;
+    filter: drop-shadow(0 0 20px rgba(201,168,76,0.3));
+  }
+
+  .lore-text {
+    font-size: 1.25rem;
+    line-height: 1.9;
+    color: rgba(232,224,208,0.8);
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  .lore-clash {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    justify-content: center;
+    margin: 50px 0;
+    flex-wrap: wrap;
+  }
+
+  .clash-fighter {
+    text-align: center;
+  }
+
+  .clash-fighter-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .clash-fighter-realm {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-top: 4px;
+  }
+
+  .clash-vs {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 30px var(--gold), 0 0 60px rgba(201,168,76,0.4);
+    animation: vsPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes vsPulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  .clash-asian .clash-fighter-name { color: var(--asian-red); }
+  .clash-nero .clash-fighter-name { color: var(--nero-glow); }
+
+  /* ===== COMING SOON ===== */
+  .coming-section {
+    padding: 140px 20px;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 50%, rgba(20,0,40,0.8) 0%, var(--void) 70%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .coming-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(circle at 20% 50%, rgba(91,0,168,0.1) 0%, transparent 40%),
+      radial-gradient(circle at 80% 50%, rgba(139,0,0,0.1) 0%, transparent 40%);
+    animation: comingPulse 5s ease-in-out infinite alternate;
+  }
+
+  @keyframes comingPulse {
+    0% { opacity: 0.5; }
+    100% { opacity: 1; }
+  }
+
+  .coming-inner { position: relative; z-index: 2; max-width: 700px; margin: 0 auto; }
+
+  .coming-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.6em;
+    color: rgba(155,48,255,0.7);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .coming-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(32px, 7vw, 80px);
+    font-weight: 900;
+    color: rgba(232,224,208,0.15);
+    -webkit-text-stroke: 1px rgba(232,224,208,0.2);
+    margin-bottom: 30px;
+    filter: drop-shadow(0 0 40px rgba(155,48,255,0.3));
+  }
+
+  .coming-text {
+    font-size: 1.2rem;
+    font-style: italic;
+    color: rgba(232,224,208,0.55);
+    line-height: 1.8;
+    margin-bottom: 50px;
+  }
+
+  .coming-orb {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(155,48,255,0.4), rgba(91,0,168,0.1));
+    border: 1px solid rgba(155,48,255,0.3);
+    margin: 0 auto;
+    animation: orbFloat 4s ease-in-out infinite;
+    box-shadow: 0 0 40px rgba(155,48,255,0.2), inset 0 0 20px rgba(255,255,255,0.05);
+  }
+
+  @keyframes orbFloat {
+    0%,100% { transform: translateY(0) scale(1); box-shadow: 0 0 40px rgba(155,48,255,0.2); }
+    50% { transform: translateY(-15px) scale(1.05); box-shadow: 0 20px 60px rgba(155,48,255,0.35); }
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to bottom, rgba(5,5,8,0.9), transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 30px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(232,224,208,0.55);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ===== SEPARATOR ===== */
+  .realm-separator {
+    text-align: center;
+    padding: 20px;
+    position: relative;
+  }
+
+  .realm-separator::before, .realm-separator::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 35%;
+    height: 1px;
+  }
+
+  .realm-separator::before { left: 5%; background: linear-gradient(90deg, transparent, var(--asian-red)); }
+  .realm-separator::after { right: 5%; background: linear-gradient(90deg, var(--nero-glow), transparent); }
+
+  .sep-symbol {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    text-shadow: 0 0 20px var(--gold);
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+  /* ===== PARTICLE SPARKLES ===== */
+  .sparkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .sparkle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    animation: sparkleFloat linear infinite;
+  }
+
+  @keyframes sparkleFloat {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-10vh) translateX(40px); opacity: 0; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 15px 20px; }
+    .nav-links { gap: 15px; }
+    .characters-grid { grid-template-columns: 1fr; }
+    .lore-clash { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">THE VERSE</a>
+  <ul class="nav-links">
+    <li><a href="#asian">Asian Realm</a></li>
+    <li><a href="#nero">Nero Realm</a></li>
+    <li><a href="#lore">The War</a></li>
+    <li><a href="#coming">Chapter II</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-text">THE VERSE</div>
+  <div class="sparkles" id="sparkles"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Chronicles of the Realms</p>
+    <h1 class="hero-title">THE VERSE</h1>
+    <div class="hero-divider"></div>
+    <p class="hero-subtitle">Two Realms. Six Legends. One Destiny.</p>
+    <div class="realm-badges">
+      <a href="#asian" class="realm-badge badge-asian">⚔ Asian Realm</a>
+      <a href="#nero" class="realm-badge badge-nero">◈ Nero Realm</a>
+    </div>
+    <p class="scroll-hint">▼ &nbsp; SCROLL TO ENTER &nbsp; ▼</p>
+  </div>
+</section>
+
+<!-- ASIAN REALM -->
+<section class="realm-section asian-realm" id="asian">
+  <div class="section-header">
+    <span class="section-realm-tag">⚔ Realm I</span>
+    <h2 class="section-title">The Asian Realm</h2>
+    <p class="section-lore">Where fire forges fate and the wisest minds bend reality itself to their will.</p>
+  </div>
+
+  <div class="characters-grid">
+
+    <!-- THE WOLF -->
+    <div class="char-card card-wolf">
+      <div class="char-card-inner">
+        <div class="char-img-wrap">
+          <img src="Wolf.png" alt="The Wolf">
+          <span class="char-rank">Asian Realm</span>
+        </div>
+        <div class="char-body">
+          <h3 class="char-name">The Wolf</h3>
+          <p class="char-title">Blade of Two Worlds · Master Swordsman</p>
+          <div class="char-divider"></div>
+          <p class="char-lore">Once a denizen of the Nero Realm, The Wolf was cast through a black hole that unmade and remade him — emerging as the most lethal swordsman the Asian Realm has ever witnessed. His speed defies perception and his blade carries the memory of two worlds.</p>
+          <div class="char-abilities">
+            <span class="ability-tag">Sekiro Arts</span>
+            <span class="ability-tag">Realm-Born Speed</span>
+            <span class="ability-tag">Dual Heritage</span>
+            <span class="ability-tag">Godlike Reflexes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THE OHIO FINAL BOSS -->
+    <div class="char-card card-boss">
+      <div class="char-card-inner">
+        <div class="char-img-wrap">
+          <img src="Boss.png" alt="The Ohio Final Boss">
+          <span class="char-rank">Asian Realm</span>
+        </div>
+        <div class="char-body">
+          <h3 class="char-name">The Ohio Final Boss</h3>
+          <p class="char-title">The Vacuum · Apex Duelist</p>
+          <div class="char-divider"></div>
+          <p class="char-lore">He appears as an ordinary businessman — a disguise that has cost countless warriors their lives. His vacuum devours the abilities of others, adapting and amplifying them as his own. What he lacks in technique, he more than compensates with raw, unstoppable power and mastery of the cold. Unpredictable. Relentless. Frozen.</p>
+          <div class="char-abilities">
+            <span class="ability-tag">Ability Absorption</span>
+            <span class="ability-tag">Cryo Mastery</span>
+            <span class="ability-tag">Pure Strength</span>
+            <span class="ability-tag">Adaptation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THE THINKER -->
+    <div class="char-card card-thinker">
+      <div class="char-card-inner">
+        <div class="char-img-wrap">
+          <img src="The_Thinker.png" alt="The Thinker">
+          <span class="char-rank">Ruler · Asian Realm</span>
+        </div>
+        <div class="char-body">
+          <h3 class="char-name">The Thinker</h3>
+          <p class="char-title">Ali Ali Aditz · Sovereign of the Asian Realm</p>
+          <div class="char-divider"></div>
+          <p class="char-lore">Ruler of the Asian Realm and the most intelligent being in all of The Verse. He has studied and absorbed the knowledge of every powerful entity in existence. His mastery of mathematics and physics allows him to summon beams of light, collapse space-time, and harness the destructive force of 100,000 black holes. His Ali Ali Aditz makes him near-immune to all things — he is Chaos given Reason.</p>
+          <div class="char-abilities">
+            <span class="ability-tag">Ali Ali Aditz</span>
+            <span class="ability-tag">Black Hole Mastery</span>
+            <span class="ability-tag">Destined Death</span>
+            <span class="ability-tag">Infinite IQ</span>
+            <span class="ability-tag">Physics Manipulation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SEPARATOR -->
+<div class="realm-separator">
+  <span class="sep-symbol">✦</span>
+</div>
+
+<!-- NERO REALM -->
+<section class="realm-section nero-realm" id="nero">
+  <div class="section-header">
+    <span class="section-realm-tag">◈ Realm II</span>
+    <h2 class="section-title">The Nero Realm</h2>
+    <p class="section-lore">Where lightning cracks through eternal darkness and the mightiest rule by both fist and mind.</p>
+  </div>
+
+  <div class="characters-grid">
+
+    <!-- MONKE KING -->
+    <div class="char-card card-monke">
+      <div class="char-card-inner">
+        <div class="char-img-wrap">
+          <img src="Monke_King.png" alt="The Monke King">
+          <span class="char-rank">Ruler · Nero Realm</span>
+        </div>
+        <div class="char-body">
+          <h3 class="char-name">The Monke King</h3>
+          <p class="char-title">Sun Wu Kong's Heir · Sovereign of the Nero Realm</p>
+          <div class="char-divider"></div>
+          <p class="char-lore">Undisputedly the most physically supreme being in The Verse — his strength, speed, agility and abilities have no equal. The first-born of his line, his brother gave up existence after losing all purpose. Deeply inspired by the Great Sage Equal to Heaven, The Monke King is more than a warrior — he is a legend who breathes, thinks, and leads with godlike precision and near-unmatched intelligence.</p>
+          <div class="char-abilities">
+            <span class="ability-tag">Supreme Strength</span>
+            <span class="ability-tag">Divine Speed</span>
+            <span class="ability-tag">Agility Mastery</span>
+            <span class="ability-tag">Near-Infinite IQ</span>
+            <span class="ability-tag">First-Born Legacy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THE CHIEF / HKHAN -->
+    <div class="char-card card-chief">
+      <div class="char-card-inner">
+        <div class="char-img-wrap">
+          <img src="Chief.png" alt="The Chief — Hkhan">
+          <span class="char-rank">Nero Realm</span>
+        </div>
+        <div class="char-body">
+          <h3 class="char-name">The Chief — Hkhan</h3>
+          <p class="char-title">Right Hand of The Monke · Commander of the Nero Army</p>
+          <div class="char-divider"></div>
+          <p class="char-lore">Sent to the Monke by ancient aliens from beyond the known realms, Hkhan is a force of nature both in magic and melee. He commands the Nero Realm's armies with brutal efficiency, fights like an enraged gorilla in close combat, and wields Yu-Gi-Oh ability effects as living spells without the cards. His symbiote — Nutella — is a dark entity fused with his very being, granting him a terrifying edge in battle.</p>
+          <div class="char-abilities">
+            <span class="ability-tag">Dark Magician</span>
+            <span class="ability-tag">Nutella Symbiote</span>
+            <span class="ability-tag">Yu-Gi-Oh Effects</span>
+            <span class="ability-tag">Alien Origin</span>
+            <span class="ability-tag">Enraged Combat</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KADRI -->
+    <div class="char-card card-kadri">
+      <div class="char-card-inner">
+        <div class="char-img-wrap">
+          <img src="Kadri.png" alt="Kadri">
+          <span class="char-rank">Defector · Shadow Monarch</span>
+        </div>
+        <div class="char-body">
+          <h3 class="char-name">Kadri</h3>
+          <p class="char-title">The Shadow Monarch · Blade of Vengeance</p>
+          <div class="char-divider"></div>
+          <p class="char-lore">Once an ordinary civilian of the Nero Realm, Kadri was shattered by trauma and blinded by the hunger for revenge and power. He defected to the Asian Realm where The Thinker shaped him into a weapon. Gifted the Shadow Monarch's power by The Monke King and trained in swordsmanship by The Wolf, he led a devastating war against the Nigga Realm. After the great clash between The Thinker and The Monke, Kadri inherited the Thinker's Destined Death — forever changed.</p>
+          <div class="char-abilities">
+            <span class="ability-tag">Shadow Army</span>
+            <span class="ability-tag">Destined Death</span>
+            <span class="ability-tag">Shadow Monarch</span>
+            <span class="ability-tag">Wolf's Blade Arts</span>
+            <span class="ability-tag">War Commander</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- LORE: THE GREAT WAR -->
+<section class="lore-section" id="lore">
+  <div class="lore-inner">
+    <p class="lore-eyebrow">The Event That Split History</p>
+    <h2 class="lore-title">The Clash of the Sovereign Realms</h2>
+    <p class="lore-text">
+      The Asian Realm and the Nero Realm had long existed in an uneasy tension — two civilizations of incomprehensible power, each anchored by beings who could reshape existence itself. That peace shattered when the realms collided in a war of annihilation that left worlds cracked and skies burning.
+    </p>
+    <p class="lore-text">
+      Armies fell. Legends bled. And at the center of it all — two beings who had never truly faced an equal — were finally drawn to face each other.
+    </p>
+
+    <div class="lore-clash">
+      <div class="clash-fighter clash-asian">
+        <div class="clash-fighter-name" style="background: linear-gradient(135deg, #ff4444, #cc0000); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; filter:drop-shadow(0 0 10px rgba(200,0,0,0.6));">The Thinker</div>
+        <div class="clash-fighter-realm" style="color: rgba(200,80,0,0.7);">Ruler — Asian Realm</div>
+      </div>
+      <div class="clash-vs">VS</div>
+      <div class="clash-fighter clash-nero">
+        <div class="clash-fighter-name" style="background: linear-gradient(135deg, #9b30ff, #cc88ff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; filter:drop-shadow(0 0 10px rgba(155,48,255,0.6));">The Monke King</div>
+        <div class="clash-fighter-realm" style="color: rgba(155,48,255,0.7);">Ruler — Nero Realm</div>
+      </div>
+    </div>
+
+    <p class="lore-text">
+      The clash between The Thinker and The Monke King was beyond mortal comprehension — a meeting of the infinite and the absolute. Mathematics against might. Physics against instinct. Two rulers who had never known defeat faced each other across the ruins of both their realms.
+    </p>
+    <p class="lore-text" style="color: rgba(201,168,76,0.8); font-size: 1.3rem;">
+      It ended in a draw — and in that draw, both the most powerful beings in The Verse perished, leaving behind silence, a broken world, and an inheritance of unimaginable power.
+    </p>
+  </div>
+</section>
+
+<!-- COMING SOON -->
+<section class="coming-section" id="coming">
+  <div class="coming-inner">
+    <p class="coming-eyebrow">◈ &nbsp; The Story Continues &nbsp; ◈</p>
+    <h2 class="coming-title">CHAPTER II</h2>
+    <p class="coming-text">
+      With both sovereign rulers gone, the realms stand leaderless. An old balance has been destroyed. In the void left by the Thinker and the Monke King, something new stirs — something that was waiting for exactly this moment. A new threat rises. A new chapter begins. The Verse will never be the same.
+    </p>
+    <div class="coming-orb"></div>
+    <p style="font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.5em; color:rgba(155,48,255,0.4); margin-top:30px; text-transform:uppercase;">Coming Soon</p>
+  </div>
+</section>
+
+<script>
+  // Generate sparkles
+  const sparklesEl = document.getElementById('sparkles');
+  const colors = ['#c9a84c','#ff6a00','#9b30ff','#a8d8f0','#ff4444','#ffffff'];
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.background = colors[Math.floor(Math.random() * colors.length)];
+    s.style.animationDuration = (8 + Math.random() * 15) + 's';
+    s.style.animationDelay = (Math.random() * 20) + 's';
+    s.style.width = s.style.height = (1 + Math.random() * 2) + 'px';
+    sparklesEl.appendChild(s);
+  }
+
+  // Intersection Observer for card reveal
+  const cards = document.querySelectorAll('.char-card');
+  cards.forEach((card, i) => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(40px)';
+    card.style.transition = `opacity 0.8s ease ${i * 0.15}s, transform 0.8s cubic-bezier(0.23,1,0.32,1) ${i * 0.15}s`;
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  cards.forEach(c => observer.observe(c));
+</script>
+</body>
+</html>
